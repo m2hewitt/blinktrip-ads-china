@@ -1261,15 +1261,15 @@
       }
       const WA_MESSAGE =
         "[ACH] ¡Hola BlinkTrip! Quiero armar un viaje personalizado a China y me gustaría recibir una propuesta según fechas y disponibilidad.";
-      function waLink() {
+      function waLink(message = WA_MESSAGE) {
         return (
-          "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(WA_MESSAGE)
+          "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(message)
         );
       }
-      // All entry points intentionally open the same WhatsApp URL. The CRM
-      // classifies these conversations from the shared [ACH] prefix.
+      // The CRM classifies conversations from the shared [ACH] prefix.
       const itineraryMessage = () => WA_MESSAGE;
-      const accompaniedMessage = () => WA_MESSAGE;
+      const accompaniedMessage = (p) =>
+        `[ACH] Hola, quiero consultar disponibilidad para la salida grupal a ${p.customerName} del ${displayDate(p)}`;
       const productMessage = () => WA_MESSAGE;
       const genericMessage = () => WA_MESSAGE;
       function cardAvailabilityHtml(p) {
@@ -1298,16 +1298,17 @@
       function closedAccompaniedCardHtml(p) {
         const detailId = "detail-" + p.id;
         const trigger = `data-toggle="${p.id}" aria-expanded="false" aria-controls="${detailId}" aria-label="Ver el recorrido de ${p.customerName}"`;
-        return `<article class="group-card is-closed" data-id="${p.id}"><button class="group-detail-toggle group-card-photo" type="button" ${trigger}><img src="img/${p.image}.webp" alt="" width="1200" height="800" loading="lazy"><span class="group-closed-badge">Inscripción cerrada</span></button><div class="group-card-body"><span class="group-date">Salida ${displayDate(p)} · Cerrada</span><h3><button class="group-detail-toggle group-card-title" type="button" ${trigger}>${p.customerName}</button></h3><div class="group-meta"><span>${p.nights} noches</span><span>Precio de referencia: USD ${money(p.priceUsd)}</span></div><p class="group-closed-note">Estamos cargando las próximas fechas de este tipo de viaje.</p><div class="pkg-compact-actions"><button class="pkg-compact-info group-detail-toggle" type="button" ${trigger}><span class="pkg-compact-info-label">Ver el recorrido</span><span class="pkg-compact-info-chevron" aria-hidden="true">⌄</span></button></div><div class="pkg-compact-detail pkg-detail group-detail" id="${detailId}" aria-hidden="true" hidden><div class="detail-inner"><div class="detail-grid"><p><b>Recorrido:</b> ${p.route}</p><p><b>Por qué elegirlo:</b> ${p.hook}</p></div><div class="highlights">${p.highlights.map(x => `<span><b class="hl-check">✓</b> ${x}</span>`).join("")}</div><p><b>Acompañamiento:</b> ${p.accompaniment}</p><div class="pkg-compact-cta"><p class="pkg-compact-cta-title">¿Te interesa una salida así?</p><p class="pkg-compact-cta-lead">Te avisamos cuando publiquemos las próximas fechas.</p><a class="btn btn-wa pkg-wa" data-wa data-product="${p.id}" data-journey-type="accompanied" data-cta-location="accompanied_closed_detail" href="${waLink()}" target="_blank" rel="noopener">Avisarme de nuevas salidas</a></div></div></div></div></article>`;
+        return `<article class="group-card is-closed" data-id="${p.id}"><button class="group-detail-toggle group-card-photo" type="button" ${trigger}><img src="img/${p.image}.webp" alt="" width="1200" height="800" loading="lazy"><span class="group-closed-badge">Inscripción cerrada</span></button><div class="group-card-body"><span class="group-date">Salida ${displayDate(p)} · Cerrada</span><h3>${p.customerName}</h3><div class="group-meta"><span class="group-route"><b>Recorrido:</b> ${p.route}</span><span>${p.days} días · ${p.nights} noches</span><span>Precio de referencia: USD ${money(p.priceUsd)}</span></div><p class="group-closed-note">Estamos cargando las próximas fechas de este tipo de viaje.</p><div class="pkg-compact-actions"><button class="pkg-compact-info group-detail-toggle" type="button" ${trigger}><span class="pkg-compact-info-label">Ver el recorrido</span><span class="pkg-compact-info-chevron" aria-hidden="true">⌄</span></button></div><div class="pkg-compact-detail pkg-detail group-detail" id="${detailId}" aria-hidden="true" hidden><div class="detail-inner"><div class="detail-grid"><p><b>Recorrido:</b> ${p.route}</p><p><b>Por qué elegirlo:</b> ${p.hook}</p></div><div class="highlights">${p.highlights.map(x => `<span><b class="hl-check">✓</b> ${x}</span>`).join("")}</div><p><b>Acompañamiento:</b> ${p.accompaniment}</p><div class="pkg-compact-cta"><p class="pkg-compact-cta-title">¿Te interesa una salida así?</p><p class="pkg-compact-cta-lead">Te avisamos cuando publiquemos las próximas fechas.</p><a class="btn btn-wa pkg-wa" data-wa data-product="${p.id}" data-journey-type="accompanied" data-cta-location="accompanied_closed_detail" href="${waLink()}" target="_blank" rel="noopener">Avisarme de nuevas salidas</a></div></div></div></div></article>`;
       }
       function accompaniedCardHtml(p) {
         if (isClosedDeparture(p)) return closedAccompaniedCardHtml(p);
         const detailId = "detail-" + p.id;
         const trigger = `data-toggle="${p.id}" aria-expanded="false" aria-controls="${detailId}" aria-label="Ver salida y qué incluye: ${p.customerName}"`;
-        const wa = (location, className = "") => `<a class="btn btn-wa pkg-wa ${className}" data-wa data-product="${p.id}" data-journey-type="accompanied" data-cta-location="${location}" href="${waLink()}" target="_blank" rel="noopener">Consultar este viaje</a>`;
+        const waHref = waLink(accompaniedMessage(p));
+        const wa = (location, className = "") => `<a class="btn btn-wa pkg-wa ${className}" data-wa data-product="${p.id}" data-journey-type="accompanied" data-cta-location="${location}" href="${waHref}" target="_blank" rel="noopener">Consultar esta salida</a>`;
         // Only the operator-specific information in PRODUCTS is presented as
         // inclusions; COMMON belongs to customizable circuits, not departures.
-        return `<article class="group-card" data-id="${p.id}"><button class="group-detail-toggle group-card-photo" type="button" ${trigger}><img src="img/${p.image}.webp" alt="" width="1200" height="800" loading="lazy"></button><div class="group-card-body"><span class="group-date">${p.departureLabel || "Salida"} ${displayDate(p)}</span><h3><button class="group-detail-toggle group-card-title" type="button" ${trigger}>${p.customerName}</button></h3><div class="group-meta"><span>${p.nights} noches</span><strong>${p.priceLabel} ${money(p.priceUsd)}</strong></div>${cardAvailabilityHtml(p)}<div class="pkg-compact-actions">${wa("accompanied_card", "pkg-card-wa")}<button class="pkg-compact-info group-detail-toggle" type="button" ${trigger}><span class="pkg-compact-info-label">Ver salida y qué incluye</span><span class="pkg-compact-info-chevron" aria-hidden="true">⌄</span></button></div><div class="pkg-compact-detail pkg-detail group-detail" id="${detailId}" aria-hidden="true" hidden><div class="detail-inner"><div class="detail-grid"><p><b>Salida:</b> ${displayDate(p)} · ${p.days} días · ${p.nights} noches</p><p><b>Recorrido:</b> ${p.route}</p><p><b>Por qué elegirlo:</b> ${p.hook}</p></div><div class="highlights">${p.highlights.map(x => `<span><b class="hl-check">✓</b> ${x}</span>`).join("")}</div><p><b>Acompañamiento:</b> ${p.accompaniment}</p>${p.minPassengers ? `<p><b>Mínimo de pasajeros:</b> ${p.minPassengers}</p>` : ""}<p><b>Servicios y condiciones del programa:</b> ${p.particular}</p><p class="common">El detalle de inclusiones se confirma al consultar esta salida.</p><div class="pkg-compact-cta">${wa("accompanied_detail")}</div></div></div></div></article>`;
+        return `<article class="group-card" data-id="${p.id}"><button class="group-detail-toggle group-card-photo" type="button" ${trigger}><img src="img/${p.image}.webp" alt="" width="1200" height="800" loading="lazy"></button><div class="group-card-body"><span class="group-date">${p.departureLabel || "Salida"} ${displayDate(p)}</span><h3>${p.customerName}</h3><div class="group-meta"><span class="group-route"><b>Recorrido:</b> ${p.route}</span><span>${p.days} días · ${p.nights} noches</span><strong>${p.priceLabel} ${money(p.priceUsd)}</strong></div>${cardAvailabilityHtml(p)}<div class="pkg-compact-actions">${wa("accompanied_card", "pkg-card-wa")}<button class="pkg-compact-info group-detail-toggle" type="button" ${trigger}><span class="pkg-compact-info-label">Ver salida y qué incluye</span><span class="pkg-compact-info-chevron" aria-hidden="true">⌄</span></button></div><div class="pkg-compact-detail pkg-detail group-detail" id="${detailId}" aria-hidden="true" hidden><div class="detail-inner"><div class="detail-grid"><p><b>Salida:</b> ${displayDate(p)} · ${p.days} días · ${p.nights} noches</p><p><b>Recorrido:</b> ${p.route}</p><p><b>Por qué elegirlo:</b> ${p.hook}</p></div><div class="highlights">${p.highlights.map(x => `<span><b class="hl-check">✓</b> ${x}</span>`).join("")}</div><p><b>Acompañamiento:</b> ${p.accompaniment}</p>${p.minPassengers ? `<p><b>Mínimo de pasajeros:</b> ${p.minPassengers}</p>` : ""}<p><b>Servicios y condiciones del programa:</b> ${p.particular}</p><p class="common">El detalle de inclusiones se confirma al consultar esta salida.</p><div class="pkg-compact-cta">${wa("accompanied_detail")}</div></div></div></div></article>`;
       }
       // Abiertas primero; dentro de cada grupo se conserva el orden por fecha.
       const featuredAccompanied = PRODUCTS.filter((p) => p.family === "acompanadas")
@@ -1753,6 +1754,9 @@
       );
       const stickyBarEl = document.getElementById("stickyBar");
       const heroWaEl = document.querySelector(".hero-actions [data-wa]");
+      const mobileSticky = matchMedia("(width < 900px)");
+      const firstDeparturePrice = document.querySelector("#accompaniedList .group-card:first-child .group-meta");
+      const firstDepartureActions = document.querySelector("#accompaniedList .group-card:first-child .pkg-compact-actions");
       let stickyUpdateFrame = 0;
       function contextualWaVisible(a) {
         if (a.closest("#stickyBar, #waFloat, [hidden], [inert]")) return false;
@@ -1771,7 +1775,10 @@
         // above the viewport enables the bar; contextual buttons suppress it.
         const heroAbove = heroWaEl.getBoundingClientRect().bottom <= 0;
         const contextualVisible = Array.from(document.querySelectorAll("[data-wa]")).some(contextualWaVisible);
-        const visible = heroAbove && !contextualVisible && !waFloat.classList.contains("open");
+        const firstDepartureOfferVisible = mobileSticky.matches && firstDeparturePrice && firstDepartureActions &&
+          firstDeparturePrice.getBoundingClientRect().top < innerHeight &&
+          firstDepartureActions.getBoundingClientRect().bottom > 0;
+        const visible = heroAbove && !contextualVisible && !firstDepartureOfferVisible && !waFloat.classList.contains("open");
         stickyBarEl.classList.toggle("is-visible", visible);
         stickyBarEl.setAttribute("aria-hidden", String(!visible));
         stickyBarEl.inert = !visible;

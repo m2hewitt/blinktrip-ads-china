@@ -813,6 +813,11 @@
         align-self: flex-start;
         margin-top: auto;
       }
+      .group-route {
+        flex-basis: 100%;
+        font-size: 0.875rem;
+        line-height: 1.45;
+      }
       .group-card .pkg-availability {
         gap: 0.2rem;
         padding: 0.5rem 0.6rem;
