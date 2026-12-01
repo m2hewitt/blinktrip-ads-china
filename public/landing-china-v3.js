@@ -14,15 +14,14 @@
         const VARIANTS = {
           precio: {
             h1: "¿Cuánto cuesta viajar a China <span>desde Argentina</span>?",
-            sub: "Precio de referencia desde USD 3.269. Un asesor arma tu presupuesto según fechas, duración y destinos.",
           },
           tour: {
             h1: "Tours a China organizados <span>desde Argentina</span>",
             sub: "Compará circuitos y salidas acompañadas con vuelos incluidos.",
           },
           turismo: {
-            h1: "Viajá a los lugares imperdibles de China <span>desde Argentina</span>",
-            sub: "Gran Muralla, Terracota y más. Elegí un recorrido y adaptalo con un asesor.",
+            h1: "Viajes a China <span>desde Argentina</span>",
+            sub: "Compará recorridos y consultá qué opciones hay para tus fechas y la duración de tu viaje.",
           },
         };
         try {
@@ -35,7 +34,14 @@
           const h1 = document.getElementById("heroH1");
           const sub = document.getElementById("heroSub");
           if (h1) h1.innerHTML = v.h1;
-          if (sub) sub.textContent = v.sub;
+          if (sub && v.sub) sub.textContent = v.sub;
+          if (AG === "turismo") {
+            const hero = document.getElementById("top");
+            const actions = hero.querySelector(".hero-actions");
+            const routeLink = actions.querySelector('a[href="#itinerarios"]');
+            hero.classList.add("hero--turismo");
+            routeLink.textContent = "Ver recorridos ↓";
+          }
           if (AG === "tour") {
             const actions = document.querySelector(".hero-actions");
             if (actions) {
@@ -43,7 +49,8 @@
               links.className = "hero-tour-links";
               links.setAttribute("aria-label", "Opciones de tours a China");
               links.innerHTML = '<a href="#itinerarios">Ver circuitos</a><a href="#acompanadas">Ver salidas acompañadas</a>';
-              actions.before(links);
+              actions.after(links);
+              actions.querySelector('a[href="#itinerarios"]').remove();
             }
           }
         } catch (e) {
@@ -131,7 +138,7 @@
         {
           id: "express",
           family: "circuitos",
-          customerName: "China esencial express",
+          customerName: AG === "turismo" ? "China Express" : "China esencial express",
           sourceName: "Clásico-01",
           startDate: null,
           dateWindow: "Consultá fechas disponibles",
@@ -1204,23 +1211,21 @@
         const kicker = document.getElementById("heroOfferKicker");
         const amount = document.getElementById("heroOfferAmount");
         const unit = document.getElementById("heroOfferUnit");
-        const flights = document.getElementById("heroOfferFlights");
         const stay = document.getElementById("heroOfferStay");
         const note = document.getElementById("heroOfferNote");
-        if (!kicker || !amount || !unit || !flights || !stay || !note) return;
+        if (!kicker || !amount || !unit || !stay || !note) return;
         const nightsLabel =
           express.nights === 1 ? "1 noche" : express.nights + " noches";
-        kicker.textContent = "Recorrido base · " + express.customerName;
+        kicker.textContent = "China Express";
         amount.textContent = express.priceLabel + " " + money(express.priceUsd);
         unit.textContent = "por persona";
-        flights.textContent = "Vuelos internacionales incluidos";
-        stay.textContent = nightsLabel + " · Habitación doble";
-        note.textContent = "Precio de referencia sujeto a confirmación";
-        const sub = document.getElementById("heroSub");
-        if (sub) {
-          sub.textContent =
-            "Un asesor arma tu presupuesto según fechas, duración y destinos.";
-        }
+        stay.textContent = nightsLabel + " · Base doble · Vuelos internacionales incluidos";
+        note.textContent = "Tarifa de referencia sujeta a disponibilidad";
+        const hero = offer.parentElement;
+        hero.querySelector("#heroSub").remove();
+        document.querySelector("#heroPoints .hero-point--price").remove();
+        document.getElementById("heroWaLabel").textContent =
+          "Consultar precio y disponibilidad";
         const overlay = document.getElementById("heroPriceOverlay");
         if (overlay) overlay.hidden = true;
         offer.hidden = false;
@@ -1261,13 +1266,18 @@
       }
       const WA_MESSAGE =
         "[ACH] ¡Hola BlinkTrip! Quiero armar un viaje personalizado a China y me gustaría recibir una propuesta según fechas y disponibilidad.";
+      const TURISMO_HERO_MESSAGE =
+        "Hola, quiero viajar a China desde Argentina. ¿Me ayudan a elegir un recorrido según mis fechas y la cantidad de días que tengo?";
       function waLink(message = WA_MESSAGE) {
         return (
           "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(message)
         );
       }
       // The CRM classifies conversations from the shared [ACH] prefix.
-      const itineraryMessage = () => WA_MESSAGE;
+      const itineraryMessage = (p) =>
+        AG === "turismo"
+          ? `[ACH] Hola, quiero consultar por el recorrido ${p.customerName}. ¿Me ayudan a ver opciones para mis fechas?`
+          : WA_MESSAGE;
       const accompaniedMessage = (p) =>
         `[ACH] Hola, quiero consultar disponibilidad para la salida grupal a ${p.customerName} del ${displayDate(p)}`;
       const productMessage = () => WA_MESSAGE;
@@ -1500,25 +1510,82 @@
           if (e.matches) renderFairMap(false);
         });
       }
+      // La barra sticky nombra un paquete solo mientras su sección está en
+      // pantalla. Afuera vuelve al copy genérico, así no sigue ofreciendo (ni
+      // atribuyendo el clic a) un paquete que el usuario dejó atrás.
+      // selectedProduct es el último detalle abierto; tiene prioridad sobre
+      // otros detalles abiertos cuando varios están a la vista.
       let selectedProduct = null;
-      function selectProduct(p) {
-        selectedProduct = p;
+      let stickyShownId;
+      const STICKY_DEFAULT = {
+        label: document.getElementById("stickyLabel")?.textContent,
+        product: document.getElementById("stickyProduct")?.textContent,
+      };
+      function productCard(p) {
+        return document.querySelector(
+          `.pkg-compact[data-id="${p.id}"], .group-card[data-id="${p.id}"]`,
+        );
+      }
+      function sectionInView(card) {
+        const section = card?.closest("main > section");
+        if (!section) return false;
+        const r = section.getBoundingClientRect();
+        const mid = innerHeight / 2;
+        return r.top <= mid && r.bottom >= mid;
+      }
+      function stickyCandidate() {
+        const open = [
+          ...document.querySelectorAll('[data-toggle][aria-expanded="true"]'),
+        ]
+          .map((t) => PRODUCTS.find((x) => x.id === t.dataset.toggle))
+          .filter((x) => x && !isClosedDeparture(x));
+        const ordered = selectedProduct
+          ? [selectedProduct, ...open.filter((x) => x.id !== selectedProduct.id)]
+          : open;
+        return ordered.find((x) => sectionInView(productCard(x))) || null;
+      }
+      function applyStickyProduct() {
         const a = document.getElementById("stickyWa");
-        a.href = waLink();
+        if (!a) return;
+        const p = stickyCandidate();
+        const id = p ? p.id : null;
+        if (id === stickyShownId) return;
+        stickyShownId = id;
+        const stickyLabel = document.getElementById("stickyLabel");
+        const stickyProduct = document.getElementById("stickyProduct");
+        if (!p) {
+          a.href = waLink();
+          delete a.dataset.product;
+          delete a.dataset.journeyType;
+          if (stickyLabel) stickyLabel.textContent = STICKY_DEFAULT.label;
+          if (stickyProduct) stickyProduct.textContent = STICKY_DEFAULT.product;
+          return;
+        }
+        // Mismo mensaje y journey que el CTA de la tarjeta: lo que promete la
+        // barra es lo que llega al WhatsApp del asesor.
+        const cardWa = productCard(p)?.querySelector(
+          `[data-wa][data-product="${p.id}"]`,
+        );
+        a.href = cardWa ? cardWa.href : waLink();
         a.dataset.product = p.id;
         a.dataset.journeyType =
-          p.family === "acompanadas"
+          cardWa?.dataset.journeyType ||
+          (p.family === "acompanadas"
             ? "accompanied"
             : p.family === "ferias"
               ? "fair"
-              : "custom";
-        // La barra sticky tapa el header justo cuando el usuario expande un
-        // itinerario. Que nombre lo que está mirando en vez del copy genérico.
-        const stickyLabel = document.getElementById("stickyLabel");
-        const stickyProduct = document.getElementById("stickyProduct");
+              : "custom");
         if (stickyLabel)
           stickyLabel.textContent = `${p.nights} noches · ${p.priceLabel} ${money(p.priceUsd)}`;
         if (stickyProduct) stickyProduct.textContent = p.customerName;
+      }
+      function releaseProduct(p) {
+        if (selectedProduct?.id === p.id) selectedProduct = null;
+        applyStickyProduct();
+      }
+      function selectProduct(p) {
+        selectedProduct = p;
+        applyStickyProduct();
       }
       function setPkgDetailOpen(toggle, { open, source }) {
         const p = PRODUCTS.find((x) => x.id === toggle.dataset.toggle);
@@ -1528,6 +1595,28 @@
         const isFair = p.family === "ferias";
         const isAccompanied = p.family === "acompanadas";
         const card = toggle.closest(".pkg-compact, .group-card");
+        // Acordeón: al abrir una tarjeta se cierra la que esté abierta en el
+        // mismo grupo. Si la cerrada estaba arriba, se compensa el scroll para
+        // que la tarjeta tocada no se corra de lugar.
+        let anchorTop = null;
+        if (open && card) {
+          const group =
+            card.closest("#routeMapCards, #accompaniedList, #fairCards") ||
+            card.parentElement;
+          const others = [
+            ...group.querySelectorAll('[data-toggle][aria-expanded="true"]'),
+          ].filter((t) => !card.contains(t));
+          if (others.length) {
+            anchorTop = card.getBoundingClientRect().top;
+            const closed = new Set();
+            others.forEach((t) => {
+              const otherCard = t.closest(".pkg-compact, .group-card");
+              if (closed.has(otherCard)) return;
+              closed.add(otherCard);
+              setPkgDetailOpen(t, { open: false, source: "accordion" });
+            });
+          }
+        }
         const action = isAccompanied && !isClosedDeparture(p) ? " salida y qué incluye: " : isFair ? " detalle de " : " el recorrido de ";
         card?.querySelectorAll("[data-toggle]").forEach((control) => {
           control.setAttribute("aria-expanded", String(open));
@@ -1563,8 +1652,15 @@
               : "Ver recorrido ⌄";
         }
         if (card) card.classList.toggle("is-expanded", open);
+        if (anchorTop !== null) {
+          const shift = card.getBoundingClientRect().top - anchorTop;
+          if (Math.abs(shift) > 1) {
+            window.scrollBy({ top: shift, behavior: "instant" });
+          }
+        }
         btTrack("package_expand", { product_id: p.id, open, source });
         if (open && !isClosedDeparture(p)) selectProduct(p);
+        if (!open) releaseProduct(p);
         // Desktop: "Ver recorrido" también selecciona la ruta en el mapa, así que
         // también manda sobre el mapa. Sin esto el detalle abierto y la ruta
         // dibujada al lado pueden ser de itinerarios distintos.
@@ -1712,8 +1808,10 @@
           .join("");
       })();
       document.querySelectorAll("[data-wa]").forEach((a) => {
-        if (!a.dataset.product)
-          a.href = waLink();
+        if (!a.dataset.product) {
+          const isTurismoHero = AG === "turismo" && a.dataset.ctaLocation === "hero";
+          a.href = waLink(isTurismoHero ? TURISMO_HERO_MESSAGE : WA_MESSAGE);
+        }
         a.target = "_blank";
         a.rel = "noopener";
       });
@@ -1770,6 +1868,7 @@
         return true;
       }
       function updateStickyBar() {
+        applyStickyProduct();
         if (!stickyBarEl || !heroWaEl) return;
         // A CTA below the viewport is not "left behind". Only its full exit
         // above the viewport enables the bar; contextual buttons suppress it.

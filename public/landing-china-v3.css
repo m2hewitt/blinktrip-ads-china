@@ -283,9 +283,6 @@
       .hero .sub b {
         color: var(--ink);
       }
-      .hero .sub:has(+ .hero-offer:not([hidden])) {
-        margin-bottom: 0.7rem;
-      }
       .hero-offer[hidden] {
         display: none !important;
       }
@@ -298,7 +295,6 @@
         margin: 0 0 0.95rem;
       }
       .hero-offer-kicker,
-      .hero-offer-flights,
       .hero-offer-stay,
       .hero-offer-note {
         max-width: 100%;
@@ -333,7 +329,6 @@
         line-height: 1.2;
         color: var(--soft);
       }
-      .hero-offer-flights,
       .hero-offer-stay {
         font-size: 0.92rem;
         font-weight: 500;
@@ -353,17 +348,6 @@
         display: flex;
         flex-wrap: wrap;
         gap: 0.7rem;
-      }
-      .visa-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.45rem;
-        max-width: 100%;
-        font-size: 0.76rem;
-        font-weight: 700;
-        line-height: 1.4;
-        color: var(--p700);
-        margin-bottom: 1.05rem;
       }
       .trust {
         align-items: center;
@@ -476,9 +460,6 @@
         }
         .hero .sub {
           margin: 0.9rem 0 1rem;
-        }
-        .visa-badge {
-          margin-bottom: 0.9rem;
         }
         .offer-sums {
           display: none;
@@ -828,11 +809,6 @@
       }
       .group-note {
         margin-top: 0.8rem;
-        color: var(--muted);
-        font-size: 0.75rem;
-      }
-      .hero-actions-note {
-        margin: 0.6rem 0 0;
         color: var(--muted);
         font-size: 0.75rem;
       }
@@ -3667,9 +3643,6 @@
         color: var(--body);
         font-size: 0.8rem;
       }
-      .hero-actions-note {
-        color: var(--body);
-      }
       .adapt-item small {
         color: var(--body);
         font-size: 0.76rem;
@@ -4062,17 +4035,8 @@
           margin: 0.6rem 0 0.8rem;
           line-height: 1.45;
         }
-        .hero .sub:has(+ .hero-offer:not([hidden])) {
-          margin-bottom: 0.55rem;
-        }
         .hero-offer {
           margin-bottom: 0.7rem;
-        }
-        .visa-badge {
-          margin-bottom: 0.7rem;
-        }
-        .hero-actions-note {
-          margin-top: 0.4rem;
         }
         /* Foto más baja: se conserva el recorte hacia la Muralla. La acción
            ocupa una barra de 44px al pie para no pisar el rótulo. */
@@ -4143,35 +4107,120 @@
       }
 
       /* --- Foto del hero fuera en mobile --------------------------------- */
-      /* La foto ocupaba ~220px antes de los paquetes. En mobile se oculta (el
-         <picture> además evita descargarla) y su rótulo de precio pasa al
-         texto. En ?ag=precio la línea sobra: la oferta destacada ya lo dice. */
+      /* En mobile se oculta la foto y su rótulo de precio pasa al texto. */
       .hero-media picture {
         display: contents;
-      }
-      .hero-price-line {
-        display: none;
       }
       @media (max-width: 759px) {
         .hero-media {
           display: none;
         }
-        .hero-price-line {
-          display: block;
-          margin: 0 0 0.7rem;
-          font-size: 0.85rem;
-          font-weight: 700;
-          line-height: 1.35;
-          color: var(--soft);
-        }
-        .hero-offer:not([hidden]) ~ .hero-price-line {
+      }
+
+      /* Puntos de apoyo antes de los CTA: un solo estilo para precio, visa y
+         asesor. En desktop el precio ya está sobre la foto, así que se oculta. */
+      .hero-points {
+        display: grid;
+        gap: var(--space-2);
+        margin: var(--space-4) 0 var(--space-5);
+        padding: 0;
+        list-style: none;
+      }
+      .hero-point {
+        position: relative;
+        padding-left: 1.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.4;
+        color: var(--soft);
+      }
+      .hero-point::before {
+        content: "";
+        position: absolute;
+        left: 0.3rem;
+        top: 0.22em;
+        width: 0.35rem;
+        height: 0.65rem;
+        border: solid var(--p600);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+      @media (min-width: 760px) {
+        .hero-point--price {
           display: none;
         }
       }
-      /* En ?ag=precio la nota bajo los botones repite el CTA; en mobile se
-         prioriza acercar los paquetes. */
+
+      .hero-offer:not([hidden]) {
+        margin-top: 0.65rem;
+      }
+      .hero-offer:not([hidden]) ~ .hero-actions [data-wa] {
+        min-height: 44px;
+        white-space: normal;
+        line-height: 1.2;
+        text-align: center;
+      }
+      .hero-itineraries-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding-inline: 0.75rem;
+        color: var(--p700);
+        font-size: 0.875rem;
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .hero .hero-actions {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0;
+        margin-bottom: var(--space-3);
+      }
+      @media (min-width: 760px) {
+        /* Alinea el texto del link con el borde del botón; en mobile va
+           centrado y conserva el relleno lateral del área táctil. */
+        .hero .hero-itineraries-link {
+          padding-inline: 0;
+        }
+      }
+      .hero .hero-actions .btn {
+        flex: none;
+        min-height: 44px;
+        white-space: normal;
+        text-align: center;
+      }
       @media (max-width: 759px) {
-        .hero-offer:not([hidden]) ~ .hero-actions-note {
-          display: none;
+        .hero--turismo .hero-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .hero--turismo h1 {
+          text-wrap: balance;
+        }
+        .hero .hero-actions {
+          align-items: center;
+        }
+        .hero .hero-actions .btn {
+          width: 100%;
+        }
+        .hero-tour-links {
+          justify-content: center;
+        }
+        .hero-grid:has(.hero-offer:not([hidden])) {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .hero:has(.hero-offer:not([hidden])) .gr-badge {
+          gap: 0.4rem;
+          padding: 0.3rem 0.65rem;
+        }
+        .hero-offer:not([hidden]) ~ .hero-actions {
+          justify-content: center;
+          gap: 0;
+        }
+        .hero-offer:not([hidden]) ~ .hero-actions [data-wa] {
+          min-width: 0;
+          padding-inline: 0.75rem;
+          font-size: 0.875rem;
         }
       }
