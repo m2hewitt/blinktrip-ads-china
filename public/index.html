@@ -28,7 +28,7 @@
          Sin esto el visitante que ya estuvo puede seguir viendo la versión
          anterior. El href del preload y el del stylesheet deben coincidir
          exactamente, o el navegador descarga la hoja dos veces. -->
-    <link rel="preload" as="style" href="landing-china-v3.css?v=20261124" />
+    <link rel="preload" as="style" href="landing-china-v3.css?v=20261201n" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -42,7 +42,7 @@
         href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600;700;800&amp;display=swap"
         rel="stylesheet"
     /></noscript>
-    <link rel="stylesheet" href="landing-china-v3.css?v=20261124" />
+    <link rel="stylesheet" href="landing-china-v3.css?v=20261201n" />
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->
@@ -178,7 +178,7 @@
                       <use href="#grStar" x="75" />
                       <use href="#grStar" x="100" />
                     </g></svg
-                  ><span class="gr-src">Más de 100</span></span
+                  ><span class="gr-src">+100 reseñas</span></span
                 >
               </div>
               <h1 id="heroH1">
@@ -195,17 +195,20 @@
                   <strong class="hero-offer-amount" id="heroOfferAmount"></strong
                   ><span class="hero-offer-unit" id="heroOfferUnit"></span>
                 </p>
-                <p class="hero-offer-flights" id="heroOfferFlights"></p>
                 <p class="hero-offer-stay" id="heroOfferStay"></p>
                 <p class="hero-offer-note" id="heroOfferNote"></p>
               </aside>
-              <p class="hero-price-line">
-                Recorrido base desde USD 3.269 · Express 5 noches
-              </p>
-              <span class="visa-badge"
-                >✓ Sin visa hasta el 31 de diciembre de 2026 para estadías de
-                hasta 30 días</span
-              >
+              <ul class="hero-points" id="heroPoints">
+                <li class="hero-point hero-point--price">
+                  Desde USD 3.269 · Express de 5 noches
+                </li>
+                <li class="hero-point">
+                  Te asesoramos con toda la documentación para tu viaje
+                </li>
+                <li class="hero-point">
+                  Asesor por WhatsApp, sin compromiso
+                </li>
+              </ul>
               <div class="hero-actions">
                 <a
                   class="btn btn-wa"
@@ -222,14 +225,11 @@
                     <path
                       d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.988-1.607zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.767.967-.94 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.15-.174.198-.298.298-.497.099-.198.05-.372-.025-.521-.074-.149-.669-1.611-.916-2.206-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413z"
                     /></svg
-                  >Hablar con un asesor</a
-                ><a class="btn btn-ghost" href="#itinerarios"
+                  ><span id="heroWaLabel">Hablar con un asesor</span></a
+                ><a class="hero-itineraries-link" href="#itinerarios"
                   >Ver itinerarios ↓</a
                 >
               </div>
-              <p class="hero-actions-note">
-                Hablá por WhatsApp con un asesor, sin compromiso.
-              </p>
             </div>
             <div class="hero-media">
               <b class="offer-sum-overlay" id="heroPriceOverlay"
@@ -459,34 +459,6 @@
         </div>
       </section>
 
-      <section id="ferias" class="pad">
-        <div class="wrap">
-          <div class="route-map-layout">
-            <div class="route-map-card-column">
-              <div class="family-head-copy">
-                <span class="eyebrow">Viajes de negocios</span>
-                <h2 class="section-title">
-                  Feria de Cantón 2026, con la logística resuelta
-                </h2>
-                <p class="section-lead">
-                  Un programa de fecha fija para viajar a comprar, no un
-                  circuito turístico. Se cotiza por fase y el aéreo
-                  internacional va por separado.
-                </p>
-              </div>
-              <div class="route-map-cards" id="fairCards"></div>
-            </div>
-            <div class="route-map-frame" id="fairMapFrame"></div>
-          </div>
-          <p class="price-note">
-            USD 1.499 por persona y por fase, impuestos incluidos.
-            <b>No incluye el aéreo internacional</b>, que se cotiza aparte
-            según fechas y disponibilidad. Cupos, tarifas y servicios de cada
-            fase se confirman al momento de reservar.
-          </p>
-        </div>
-      </section>
-
       <section id="opiniones" class="pad trust-section">
         <div class="wrap">
           <div class="trust-layout">
@@ -572,6 +544,37 @@
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- Oculta desde el 01/12/2026: la Edición 140 (oct–nov 2026) ya pasó.
+           Para volver a mostrarla, actualizar el producto "ferias" en el JS
+           con la próxima edición, quitar `hidden` y restaurar el link del footer. -->
+      <section id="ferias" class="pad" hidden>
+        <div class="wrap">
+          <div class="route-map-layout">
+            <div class="route-map-card-column">
+              <div class="family-head-copy">
+                <span class="eyebrow">Viajes de negocios</span>
+                <h2 class="section-title">
+                  Feria de Cantón 2026, con la logística resuelta
+                </h2>
+                <p class="section-lead">
+                  Un programa de fecha fija para viajar a comprar, no un
+                  circuito turístico. Se cotiza por fase y el aéreo
+                  internacional va por separado.
+                </p>
+              </div>
+              <div class="route-map-cards" id="fairCards"></div>
+            </div>
+            <div class="route-map-frame" id="fairMapFrame"></div>
+          </div>
+          <p class="price-note">
+            USD 1.499 por persona y por fase, impuestos incluidos.
+            <b>No incluye el aéreo internacional</b>, que se cotiza aparte
+            según fechas y disponibilidad. Cupos, tarifas y servicios de cada
+            fase se confirman al momento de reservar.
+          </p>
         </div>
       </section>
 
@@ -691,8 +694,7 @@
             <a href="#como-funciona">Cómo funciona</a
             ><a href="#itinerarios">Itinerarios base</a
             ><a href="#personalizar">Qué podés adaptar</a
-            ><a href="#acompanadas">Salidas acompañadas</a
-            ><a href="#ferias">Feria de Cantón</a>
+            ><a href="#acompanadas">Salidas acompañadas</a>
           </div>
           <div>
             <h3>Requisitos migratorios</h3>
@@ -816,6 +818,6 @@
       </button>
     </div>
 
-    <script src="landing-china-v3.js?v=20261201" defer></script>
+    <script src="landing-china-v3.js?v=20261201n" defer></script>
   </body>
 </html>
